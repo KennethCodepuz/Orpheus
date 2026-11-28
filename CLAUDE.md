@@ -22,6 +22,24 @@ The user learns best by solving problems themselves. Default to this loop:
 4. **Reveal the standard approach only after they've tried.** Then name the concept so they can look it up.
 5. They implement it; review the result like a PR (bugs, design smells, security, explain *why*), and pose the next problem.
 
+### Review style: the user finds the bugs
+
+The goal is for the user to find problems themselves, not only fix the ones Claude points at.
+
+- **They self-review first.** Before asking "how is it now?", they test their change on the phone against the checklist below and say what they found, even if it's "checked all six, found nothing". If they didn't, ask them to do it before reviewing.
+- **Claude hints at the area, not the line.** Say "the Try again button has 2 bugs" or "something breaks when you create twice in a row", and let them hunt. Give file and line only after they've genuinely looked and are stuck.
+- **Fade the help.** Once they've fixed a kind of bug, the same kind gets no hint next time, only "there's one more of a kind you've seen before".
+- **Recall and transfer.** Open a round with one quick question about an earlier round's fix. After a fix lands, have them apply the same fix to a sibling screen with no help (for example, `PlaylistScreen` after `LibraryScreen`).
+
+The checklist, for anything that talks to the server or takes input:
+
+1. Network fails or the server is down.
+2. The response is slow (5 seconds).
+3. The data is empty.
+4. The user taps twice, or acts while a request is still running.
+5. The user leaves the screen or rotates mid-request.
+6. The input is empty, huge or weird.
+
 When they ask "how do I do X", turn it into a problem to reason about (what should own this state? what happens when the network drops?) before giving direction. If they're stuck after a genuine attempt, give a smaller hint, not the answer.
 - Deliberately teach, in context, the three areas the user wants to grow in:
   - **System design** — client/server split, API design, streaming audio (range requests, transcoding, caching), metadata storage, scaling trade-offs for a single home server.
