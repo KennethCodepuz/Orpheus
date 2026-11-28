@@ -1,4 +1,4 @@
-rootProject.name = "music-directory-server"
+rootProject.name = "orpheus-server"
 
 dependencyResolutionManagement {
     repositories {

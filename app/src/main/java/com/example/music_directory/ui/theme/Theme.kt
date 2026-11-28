@@ -20,7 +20,7 @@ private val ColorScheme = darkColorScheme(
 )
 
 @Composable
-fun MusicdirectoryTheme(content: @Composable () -> Unit) {
+fun OrpheusTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = ColorScheme,
         typography = Typography,

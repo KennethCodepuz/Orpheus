@@ -1,10 +1,12 @@
-# Own-spotify
+<p align="center"><img src="docs/images/orpheus-icon.png" alt="Orpheus icon: a lyre whose horns are two eighth notes" width="128"></p>
+
+# Orpheus
 
 A personal Spotify-style music app for Android, backed by my own home server.
 
 You search for a song, pick one of the results, and it plays. Every track someone streams is downloaded once and kept on the server, so the shared library grows from what people actually listen to.
 
-> Name not decided yet. `Music-directory` in the code is a placeholder.
+> Named after Orpheus, the musician of Greek myth. The icon is his lyre, with two eighth notes as its horns. The repo is still called `Own-spotify`, and the Android package is still `com.example.music_directory`.
 
 ## How it works (planned)
 

@@ -21,7 +21,7 @@ import com.example.music_directory.feature.navigation.BottomNavigation
 import com.example.music_directory.feature.navigation.Destination
 import com.example.music_directory.feature.playlist.PlaylistScreen
 import com.example.music_directory.feature.search.SearchScreen
-import com.example.music_directory.ui.theme.MusicdirectoryTheme
+import com.example.music_directory.ui.theme.OrpheusTheme
 
 
 class MainActivity : ComponentActivity() {
@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MusicdirectoryTheme {
+            OrpheusTheme {
                 MainScreen()
             }
         }
@@ -80,7 +80,7 @@ fun MainScreen() {
 @Preview
 @Composable
 fun MainActivityPreview() {
-    MusicdirectoryTheme {
+    OrpheusTheme {
         MainScreen()
     }
 }

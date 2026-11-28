@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Music-directory"
+rootProject.name = "Orpheus"
 include(":app")

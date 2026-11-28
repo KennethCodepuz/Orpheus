@@ -47,11 +47,11 @@ Constraints and open decisions:
 - **Remote access:** how the home server is exposed is undecided. Options include a reverse proxy with TLS, a VPN, or a tunnel.
 - **Per-user vs shared data:** the downloaded library is shared. Which data stays per-user (likes, playlists, history) is undecided.
 - **Content-source risk:** downloading from YouTube with yt-dlp goes against YouTube's Terms of Service. Distributing copyrighted audio to other people carries legal risk. The design should keep the source behind a swappable boundary.
-- **Product name:** undecided. `Music-directory` / `Musicdirectory` in code is a placeholder.
+- **Product name:** Orpheus. The Android package `com.example.music_directory` and the database name `music_directory` keep the old name on purpose.
 
 ## Evidence on Hand
 
-There is no real content, branding, logo or user data yet. Only Android scaffolding exists: a home screen and a bottom navigation bar for Home, Search and Library. Don't make up a name, logo, testimonials or usage numbers.
+The name is Orpheus, and the launcher icon (`docs/images/orpheus-icon.png`) is a lyre whose horns are two eighth notes: green `#1ED760` horns and strings, an ivory body, on a dark plum background. There is no real content or user data yet. Only Android scaffolding exists: a home screen and a bottom navigation bar for Home, Search and Library. Don't make up testimonials or usage numbers.
 
 ## Product Principles
 

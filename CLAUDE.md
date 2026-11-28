@@ -57,7 +57,7 @@ When they ask "how do I do X", turn it into a problem to reason about (what shou
 
 ## Android client
 
-Stack: Kotlin, Jetpack Compose (Material 3), Navigation Compose, Gradle Kotlin DSL with a version catalog (`gradle/libs.versions.toml`). AGP 9.x, compileSdk/targetSdk 37, minSdk 24, Java 11 target. Single module `:app`, package `com.example.music_directory` (Gradle root project name `Music-directory`).
+Stack: Kotlin, Jetpack Compose (Material 3), Navigation Compose, Gradle Kotlin DSL with a version catalog (`gradle/libs.versions.toml`). AGP 9.x, compileSdk/targetSdk 37, minSdk 24, Java 11 target. Single module `:app`, package `com.example.music_directory` (Gradle root project name `Orpheus`; the app is named Orpheus, and its launcher icon is vector drawables in `res/drawable/ic_launcher_*.xml` plus PNG fallbacks in `res/mipmap-*`).
 
 Structure:
 - `MainActivity.kt` — `MainScreen` hosts a `Scaffold` with `BottomNavigation` as the bottom bar and a `NavHost` as content: home, search, library, and `playlist/{id}`.
