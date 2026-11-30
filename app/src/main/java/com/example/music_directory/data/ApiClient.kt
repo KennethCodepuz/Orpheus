@@ -1,5 +1,6 @@
 package com.example.music_directory.data
 
+import android.util.Log
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
@@ -9,9 +10,13 @@ import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import io.ktor.utils.io.CancellationException
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -40,8 +45,17 @@ object ApiClient {
     suspend fun getPlaylists(): List<PlaylistSummary> =
         http.get("$BASE_URL/playlists").body()
 
-    suspend fun getPlaylist(id: Int): PlaylistDetail =
-        http.get("$BASE_URL/playlists/$id").body()
+    suspend fun getPlaylist(id: Int): PlaylistDetail? {
+        val response = http.get("$BASE_URL/playlists/$id")
+        if(response.status.isSuccess()) {
+            return response.body()
+        }
+        if(response.status == HttpStatusCode.NotFound) {
+            return null
+        }
+        error("Failed to fetch songs")
+    }
+
 
     suspend fun createPlaylist(name: String) {
         http.post("$BASE_URL/playlists") {

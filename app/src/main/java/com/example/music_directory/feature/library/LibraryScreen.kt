@@ -87,119 +87,119 @@ fun LibraryScreen(onPlaylistClick: (Int) -> Unit, modifier: Modifier = Modifier)
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 4.dp, top = 16.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "Your Library",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = { showCreateDialog = true }) {
-                Icon(Icons.Filled.Add, contentDescription = "Create playlist")
-            }
-        }
-
-        LazyColumn {
-            if(fetchingPlaylists) {
-                item {
-                    Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                    }
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 4.dp, top = 16.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Your Library",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { showCreateDialog = true }) {
+                    Icon(Icons.Filled.Add, contentDescription = "Create playlist")
                 }
-            }else {
-                if(playlistsError.isBlank() && playlists.isEmpty()) {
+            }
+
+            LazyColumn {
+                if(fetchingPlaylists) {
                     item {
-                        Column(
-                            modifier = Modifier
-                                .fillParentMaxSize()
-                                .padding(horizontal = 32.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Text(
-                                text = "Create your first playlist",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                            )
-                            Text(
-                                text = "It's easy, we'll help you.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(top = 8.dp),
-                            )
-                            Button(
-                                onClick = { showCreateDialog = true },
-                                modifier = Modifier.padding(top = 24.dp),
-                                contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
-                            ) {
-                                Text("Create playlist", fontWeight = FontWeight.Bold)
-                            }
+                        Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         }
-                    }
-                }else if(playlists.isNotEmpty()) {
-                    items(playlists) { playlist ->
-                        PlaylistRow(
-                            playlist = playlist,
-                            onClick = { onPlaylistClick(playlist.id) },
-                            onRename = { renaming = playlist },
-                            onDelete = {
-                                scope.launch {
-                                    apiOperation({ ApiClient.deletePlaylist(playlist.id) },{ reload() }, onSuccess = { },
-                                        onError = {
-                                            scope.launch { snackbarHostState.showSnackbar("Couldn't delete ${playlist.name}") }
-                                        })
-                                }
-                            },
-                        )
                     }
                 }else {
-                    item {
-                        Column(
-                            modifier = Modifier
-                                .fillParentMaxSize()
-                                .padding(horizontal = 32.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Text(
-                                text = playlistsError,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                            )
-                            Text(
-                                text = "Check your connection and try again.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(top = 8.dp),
-                            )
-                            Button(
-                                onClick = {
-                                    scope.launch {
-                                        fetchingPlaylists = true
-                                        reload()
-                                    }},
-                                modifier = Modifier.padding(top = 24.dp),
-                                contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
+                    if(playlistsError.isBlank() && playlists.isEmpty()) {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillParentMaxSize()
+                                    .padding(horizontal = 32.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
                             ) {
-                                Text("Try again", fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = "Create your first playlist",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                )
+                                Text(
+                                    text = "It's easy, we'll help you.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(top = 8.dp),
+                                )
+                                Button(
+                                    onClick = { showCreateDialog = true },
+                                    modifier = Modifier.padding(top = 24.dp),
+                                    contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
+                                ) {
+                                    Text("Create playlist", fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }else if(playlists.isNotEmpty()) {
+                        items(playlists) { playlist ->
+                            PlaylistRow(
+                                playlist = playlist,
+                                onClick = { onPlaylistClick(playlist.id) },
+                                onRename = { renaming = playlist },
+                                onDelete = {
+                                    scope.launch {
+                                        apiOperation({ ApiClient.deletePlaylist(playlist.id) },{ reload() }, onSuccess = { },
+                                            onError = {
+                                                scope.launch { snackbarHostState.showSnackbar("Couldn't delete ${playlist.name}") }
+                                            })
+                                    }
+                                },
+                            )
+                        }
+                    }else {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillParentMaxSize()
+                                    .padding(horizontal = 32.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Text(
+                                    text = playlistsError,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                )
+                                Text(
+                                    text = "Check your connection and try again.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(top = 8.dp),
+                                )
+                                Button(
+                                    onClick = {
+                                        scope.launch {
+                                            fetchingPlaylists = true
+                                            reload()
+                                        }},
+                                    modifier = Modifier.padding(top = 24.dp),
+                                    contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
+                                ) {
+                                    Text("Try again", fontWeight = FontWeight.Bold)
+                                    }
+                                }
                             }
                         }
                     }
-                }
-            }
 
+                }
         }
-    }
         SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 
@@ -338,7 +338,6 @@ private fun NameDialog(
 
 suspend private fun apiOperation(operation: suspend () -> Unit, reload: suspend () -> Unit, onSuccess: () -> Unit, onError: (String) -> Unit) {
     try {
-
         operation()
         reload()
         onSuccess()
