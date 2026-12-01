@@ -48,7 +48,6 @@ import com.example.music_directory.data.PlaylistDetail
 import com.example.music_directory.data.Song
 import com.example.music_directory.ui.components.PlaylistArtwork
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -77,7 +76,7 @@ fun PlaylistScreen(playlistId: Int, onBack: () -> Unit, modifier: Modifier = Mod
             fetchingSongs = false
 
             if (playlist != null) {
-                scope.launch { snackbarHostState.showSnackbar("Couldn't refresh your playlists. Check your connection.") }
+                scope.launch { snackbarHostState.showSnackbar("Couldn't refresh your songs. Check your connection.") }
             }
         }
     }
@@ -336,7 +335,6 @@ private fun AddSongDialog(onDismiss: () -> Unit, onConfirm: (String, String) -> 
 suspend private fun apiOperation(operation: suspend () -> Unit, reload: suspend () -> Unit, onSuccess: () -> Unit, onError: (String) -> Unit) {
     try {
         operation()
-        delay(5000)
         reload()
         onSuccess()
     }catch (e: CancellationException){
