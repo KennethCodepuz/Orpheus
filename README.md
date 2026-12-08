@@ -59,11 +59,10 @@ While the server runs, FastAPI serves interactive docs at `http://localhost:8080
 psql -U postgres -v app_password='pick-a-password' -f server/db/setup.sql
 ```
 
-**2. Server.** From `server/`, create the virtual environment once, then run it with the same password (the tables are created on startup):
+**2. Server.** Dependencies are managed with [uv](https://docs.astral.sh/uv/). From `server/`, run it with the same password (on first run, uv creates `.venv` and installs the locked versions; the tables are created on startup):
 
 ```powershell
-py -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt
-$env:DB_PASSWORD = "pick-a-password"; .\.venv\Scripts\python main.py
+$env:DB_PASSWORD = "pick-a-password"; uv run main.py
 ```
 
 It listens on `127.0.0.1:8080` only, so nothing on your network can reach it.

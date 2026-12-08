@@ -69,7 +69,7 @@ Structure:
 
 ## Server (`server/`)
 
-Python + FastAPI + psycopg 3 with plain SQL, run by uvicorn. `main.py` holds the routes, `database.py` the SQL and the Pydantic models. It binds to `127.0.0.1:8080`. It reads `DB_URL` / `DB_USER` (defaults: `postgresql://localhost:5432/music_directory`, `music_directory`) and requires `DB_PASSWORD`. `server/db/setup.sql` creates the role and database once; tables are created on startup. Dependencies are in `requirements.txt`, installed into `server/.venv`.
+Python + FastAPI + psycopg 3 with plain SQL, run by uvicorn. `main.py` holds the routes, `database.py` the SQL and the Pydantic models. It binds to `127.0.0.1:8080`. It reads `DB_URL` / `DB_USER` (defaults: `postgresql://localhost:5432/music_directory`, `music_directory`) and requires `DB_PASSWORD`. `server/db/setup.sql` creates the role and database once; tables are created on startup. Dependencies are managed with uv: `pyproject.toml` lists them, `uv.lock` pins the exact versions, and `uv run` keeps `server/.venv` in sync. Add a dependency with `uv add <package>`, never by hand.
 
 ## v0's known weaknesses (the teaching backlog; don't silently fix)
 
@@ -83,8 +83,7 @@ Use these as round problems, one at a time, reproduced on the phone or with curl
 
 Server, from `server/` (PowerShell):
 
-- First time: `py -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt`
-- Run: `$env:DB_PASSWORD="..."; .\.venv\Scripts\python main.py`
+- Run: `$env:DB_PASSWORD="..."; uv run main.py` (installs the locked dependencies on first run)
 
 App, from `mobile/`:
 
