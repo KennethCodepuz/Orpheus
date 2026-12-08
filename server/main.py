@@ -1,0 +1,58 @@
+from contextlib import asynccontextmanager
+
+import uvicorn
+from fastapi import FastAPI, HTTPException
+
+import database as db
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db.create_tables()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+@app.get("/playlists")
+def list_playlists() -> list[db.PlaylistSummary]:
+    return db.list_playlists()
+
+
+@app.post("/playlists", status_code=201)
+def create_playlist(body: db.PlaylistInput) -> db.PlaylistSummary:
+    return db.create_playlist(body.name)
+
+
+@app.get("/playlists/{playlist_id}")
+def get_playlist(playlist_id: int) -> db.PlaylistDetail:
+    playlist = db.get_playlist(playlist_id)
+    if playlist is None:
+        raise HTTPException(status_code=404)
+    return playlist
+
+
+@app.put("/playlists/{playlist_id}", status_code=204)
+def rename_playlist(playlist_id: int, body: db.PlaylistInput):
+    db.rename_playlist(playlist_id, body.name)
+
+
+@app.delete("/playlists/{playlist_id}", status_code=204)
+def delete_playlist(playlist_id: int):
+    db.delete_playlist(playlist_id)
+
+
+@app.post("/playlists/{playlist_id}/songs", status_code=201)
+def add_song(playlist_id: int, body: db.SongInput) -> db.Song:
+    return db.add_song(playlist_id, body)
+
+
+@app.delete("/songs/{song_id}", status_code=204)
+def delete_song(song_id: int):
+    db.delete_song(song_id)
+
+
+if __name__ == "__main__":
+    # Bound to localhost only: the phone reaches it through `adb reverse`, not over the network.
+    uvicorn.run(app, host="127.0.0.1", port=8080)

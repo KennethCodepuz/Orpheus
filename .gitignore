@@ -1,0 +1,63 @@
+# ─── Secrets ───────────────────────────────────────────────
+# Environment files. Commit a .env.example with placeholder values instead.
+.env
+.env.*
+!.env.example
+secrets.properties
+*.secrets
+local.properties
+
+# App signing keys: anyone who has these can publish updates as you
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Private keys and certificates (TLS, SSH)
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Firebase / Google service configs, if ever added
+google-services.json
+GoogleService-Info.plist
+
+# ─── Build output ──────────────────────────────────────────
+build/
+dist/
+*.apk
+*.aab
+
+# ─── Editors ───────────────────────────────────────────────
+.idea/
+.vscode/
+
+# ─── Logs and crash dumps ──────────────────────────────────
+*.log
+
+# ─── OS files ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Tooling ───────────────────────────────────────────────
+.impeccable/config.local.json
+
+# ─── Dependencies ──────────────────────────────────────────
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Music library and downloads never belong in git
+*.mp3
+*.flac
+*.m4a
+*.opus
+*.webm
+*.db
+*.sqlite
+*.sqlite3
