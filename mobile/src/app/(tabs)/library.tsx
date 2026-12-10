@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { createPlaylist, deletePlaylist, getPlaylists, PlaylistSummary, renamePlaylist } from '../../api/client';
+import { createPlaylist, deletePlaylist, getPlaylists, PlaylistSummary, renamePlaylist, ApiError } from '../../api/client';
 import { FormDialog } from '../../components/FormDialog';
 import { PlaylistArtwork } from '../../components/PlaylistArtwork';
 import { colors } from '../../theme';
@@ -15,6 +15,8 @@ export default function LibraryScreen() {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [renaming, setRenaming] = useState<PlaylistSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("")
+  const [disabledButtons, setDisabledButtons] = useState(false);
 
   async function reload() {
     try {
@@ -100,10 +102,17 @@ export default function LibraryScreen() {
           confirmLabel="Save"
           onDismiss={() => setShowCreateDialog(false)}
           onConfirm={async ([name]) => {
-            setShowCreateDialog(false);
-            await createPlaylist(name);
-            await reload();
+            setDisabledButtons(true);
+            if(await apiOperations(() => createPlaylist(name), reload, setErrorMessage)) {
+              setShowCreateDialog(false);
+              setDisabledButtons(false);
+            }else {
+              setDisabledButtons(false);
+            }
+
           }}
+          disabled={disabledButtons}
+          errorMessage={errorMessage}
         />
       )}
 
@@ -115,10 +124,17 @@ export default function LibraryScreen() {
           onDismiss={() => setRenaming(null)}
           onConfirm={async ([name]) => {
             const playlist = renaming;
+            setDisabledButtons(true);
             setRenaming(null);
-            await renamePlaylist(playlist.id, name);
-            await reload();
+            if(await apiOperations(() => renamePlaylist(playlist.id, name), reload, setErrorMessage)) {
+              setShowCreateDialog(false);
+              setDisabledButtons(false);
+            }else {
+              setDisabledButtons(false);
+            }
           }}
+          disabled={disabledButtons}
+          errorMessage={errorMessage}
         />
       )}
     </SafeAreaView>
@@ -134,6 +150,23 @@ function EmptyPlaylist() {
       </Pressable>
     </View>
   )
+}
+
+async function apiOperations<T>(operation: () => Promise<T>, reload: () => Promise<T>, setError: (message: string) => void) {
+  try {
+    const response = await operation();
+    await reload();
+    return true;
+  } catch (error) {
+    if(error instanceof ApiError) {
+      console.error(`Server responded with ${error.status}:`, error.message);
+      setError(error.message);
+      return false;
+    }
+    console.log("APIOPERATINS: ", error);
+    setError("Network Error");
+    return false;
+  }
 }
 
 const styles = StyleSheet.create({

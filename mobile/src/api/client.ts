@@ -2,6 +2,16 @@ export type PlaylistSummary = { id: number; name: string; song_count: number };
 export type Song = { id: number; title: string; artist: string };
 export type PlaylistDetail = { id: number; name: string; songs: Song[] };
 
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
 // The phone reaches the server on your PC through `adb reverse tcp:8080 tcp:8080`.
 const BASE_URL = 'http://localhost:8080';
 
@@ -16,11 +26,14 @@ export async function getPlaylist(id: number): Promise<PlaylistDetail> {
 }
 
 export async function createPlaylist(name: string): Promise<void> {
-  await fetch(`${BASE_URL}/playlists`, {
+  const res = await fetch(`${BASE_URL}/playlists`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name }),
   });
+
+  if(!res.ok) throw new ApiError(res.status, `Request failed: ${res.status}`)
+  return
 }
 
 export async function renamePlaylist(id: number, name: string): Promise<void> {

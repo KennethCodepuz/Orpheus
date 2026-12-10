@@ -6,4 +6,5 @@ export const colors = {
   textSecondary: '#B3B3B3',
   textMuted: '#777777',
   accent: '#1ED760',
+  error: '#F15E6C',
 };

@@ -9,13 +9,20 @@ type Props = {
   confirmLabel: string;
   onConfirm: (values: string[]) => void;
   onDismiss: () => void;
+  disabled?: boolean;
+  errorMessage?: string;
 };
 
-export function FormDialog({ title, fields, confirmLabel, onConfirm, onDismiss }: Props) {
+export function FormDialog({ title, fields, confirmLabel, onConfirm, onDismiss, disabled = false, errorMessage }: Props) {
   const [values, setValues] = useState(fields.map((f) => f.initialValue ?? ''));
 
+  const handleClose = () => {
+    if(disabled) return;
+    onDismiss();
+  }
+
   return (
-    <Modal transparent animationType="fade" onRequestClose={onDismiss}>
+    <Modal transparent animationType="fade" onRequestClose={handleClose}>
       <View style={styles.backdrop}>
         <View style={styles.dialog}>
           <Text style={styles.title}>{title}</Text>
@@ -29,12 +36,14 @@ export function FormDialog({ title, fields, confirmLabel, onConfirm, onDismiss }
               style={styles.input}
             />
           ))}
+          {/* A ternary, not &&: `'' && <Text/>` renders a bare '' outside <Text>, which crashes React Native. */}
+          {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
           <View style={styles.buttons}>
-            <Pressable onPress={onDismiss}>
-              <Text style={styles.button}>Cancel</Text>
+            <Pressable onPress={onDismiss} disabled={disabled}>
+              <Text style={[styles.button, disabled && styles.buttonDisabled]}>Cancel</Text>
             </Pressable>
-            <Pressable onPress={() => onConfirm(values)}>
-              <Text style={styles.button}>{confirmLabel}</Text>
+            <Pressable onPress={() => onConfirm(values)} disabled={disabled}>
+              <Text style={[styles.button, disabled && styles.buttonDisabled]}>{confirmLabel}</Text>
             </Pressable>
           </View>
         </View>
@@ -57,4 +66,6 @@ const styles = StyleSheet.create({
   },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: 24, marginTop: 8 },
   button: { color: colors.accent, fontSize: 16, fontWeight: '600' },
+  buttonDisabled: { opacity: 0.4 },
+  error: { color: colors.error, fontSize: 14 },
 });
