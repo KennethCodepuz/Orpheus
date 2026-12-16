@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { addSong, deleteSong, getPlaylist, PlaylistDetail, Song } from '../../api/client';
+import { AlertContent, AlertDialog } from '../../components/AlertDialog';
 import { FormDialog } from '../../components/FormDialog';
 import { PlaylistArtwork } from '../../components/PlaylistArtwork';
 import { colors } from '../../theme';
@@ -14,6 +15,7 @@ export default function PlaylistScreen() {
   const playlistId = Number(id);
   const [playlist, setPlaylist] = useState<PlaylistDetail | null>(null);
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [alert, setAlert] = useState<AlertContent | null>(null);
 
   async function reload() {
     setPlaylist(await getPlaylist(playlistId));
@@ -24,16 +26,22 @@ export default function PlaylistScreen() {
   }, [playlistId]);
 
   function openMenu(song: Song) {
-    Alert.alert(song.title, undefined, [
-      {
-        text: 'Remove from playlist',
-        onPress: async () => {
-          await deleteSong(song.id);
-          await reload();
+    setAlert({
+      title: song.title,
+      message: song.artist,
+      buttons: [
+        {
+          text: 'Remove from playlist',
+          icon: 'remove-circle-outline',
+          style: 'destructive',
+          onPress: async () => {
+            await deleteSong(song.id);
+            await reload();
+          },
         },
-      },
-      { text: 'Cancel', style: 'cancel' },
-    ]);
+        { text: 'Cancel', style: 'cancel' },
+      ],
+    });
   }
 
   return (
@@ -92,6 +100,8 @@ export default function PlaylistScreen() {
           }}
         />
       )}
+
+      {alert && <AlertDialog {...alert} onDismiss={() => setAlert(null)} />}
     </SafeAreaView>
   );
 }
