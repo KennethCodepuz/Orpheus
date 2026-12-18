@@ -90,7 +90,7 @@ export default function PlaylistScreen() {
       {showAddDialog && (
         <FormDialog
           title="Add song"
-          fields={[{ label: 'Title' }, { label: 'Artist' }]}
+          fields={[{ label: 'Title', maxLength: 50 }, { label: 'Artist', maxLength:50 }]}
           confirmLabel="Add"
           onDismiss={() => setShowAddDialog(false)}
           onConfirm={async ([title, artist]) => {

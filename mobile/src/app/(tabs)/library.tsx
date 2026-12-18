@@ -128,7 +128,7 @@ export default function LibraryScreen() {
       {showCreateDialog && (
         <FormDialog
           title="Create playlist"
-          fields={[{ label: 'Name' }]}
+          fields={[{ label: 'Name', maxLength: 30 }]}
           confirmLabel="Save"
           onDismiss={() => {
             setShowCreateDialog(false);
@@ -153,7 +153,7 @@ export default function LibraryScreen() {
       {renaming && (
         <FormDialog
           title="Rename playlist"
-          fields={[{ label: 'Name', initialValue: renaming.name }]}
+          fields={[{ label: 'Name', initialValue: renaming.name, maxLength: 30 }]}
           confirmLabel="Save"
           onDismiss={() => {
             setRenaming(null);

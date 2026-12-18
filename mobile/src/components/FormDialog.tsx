@@ -5,7 +5,7 @@ import { colors } from '../theme';
 
 type Props = {
   title: string;
-  fields: { label: string; initialValue?: string }[];
+  fields: { label: string; initialValue?: string, maxLength?: number }[];
   confirmLabel: string;
   onConfirm: (values: string[]) => void;
   onDismiss: () => void;
@@ -13,8 +13,11 @@ type Props = {
   errorMessage?: string;
 };
 
+
 export function FormDialog({ title, fields, confirmLabel, onConfirm, onDismiss, disabled = false, errorMessage }: Props) {
   const [values, setValues] = useState(fields.map((f) => f.initialValue ?? ''));
+
+  const isValid = values.every(value => value.trim().length >= 1);
 
   const handleClose = () => {
     if(disabled) return;
@@ -34,16 +37,17 @@ export function FormDialog({ title, fields, confirmLabel, onConfirm, onDismiss, 
               value={values[i]}
               onChangeText={(text) => setValues(values.map((v, j) => (j === i ? text : v)))}
               style={styles.input}
+              maxLength={field.maxLength}
             />
           ))}
           {/* A ternary, not &&: `'' && <Text/>` renders a bare '' outside <Text>, which crashes React Native. */}
           {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
           <View style={styles.buttons}>
-            <Pressable onPress={onDismiss} disabled={disabled}>
+             <Pressable onPress={onDismiss} disabled={disabled}>
               <Text style={[styles.button, disabled && styles.buttonDisabled]}>Cancel</Text>
             </Pressable>
-            <Pressable onPress={() => onConfirm(values)} disabled={disabled}>
-              <Text style={[styles.button, disabled && styles.buttonDisabled]}>{confirmLabel}</Text>
+            <Pressable onPress={() => onConfirm(values.map(value => value.trim()))} disabled={disabled || !isValid}>
+              <Text style={[styles.button, (disabled || !isValid) && styles.buttonDisabled]}>{confirmLabel}</Text>
             </Pressable>
           </View>
         </View>
