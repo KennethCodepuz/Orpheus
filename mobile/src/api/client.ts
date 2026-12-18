@@ -2,47 +2,68 @@ export type PlaylistSummary = { id: number; name: string; song_count: number };
 export type Song = { id: number; title: string; artist: string };
 export type PlaylistDetail = { id: number; name: string; songs: Song[] };
 
-// The phone reaches the server on your PC through `adb reverse tcp:8080 tcp:8080`.
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
 const BASE_URL = 'http://localhost:8080';
+
+function throwIfFailed(res: Response, notFoundMessage?: string) {
+  if (res.status === 404 && notFoundMessage) throw new ApiError(404, notFoundMessage);
+  if (!res.ok) throw new ApiError(res.status, 'Unexpected server error. Please try again.');
+}
 
 export async function getPlaylists(): Promise<PlaylistSummary[]> {
   const res = await fetch(`${BASE_URL}/playlists`);
+  throwIfFailed(res);
   return res.json();
 }
 
 export async function getPlaylist(id: number): Promise<PlaylistDetail> {
   const res = await fetch(`${BASE_URL}/playlists/${id}`);
+  throwIfFailed(res, 'This playlist no longer exists.');
   return res.json();
 }
 
 export async function createPlaylist(name: string): Promise<void> {
-  await fetch(`${BASE_URL}/playlists`, {
+  const res = await fetch(`${BASE_URL}/playlists`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name }),
   });
+  throwIfFailed(res);
 }
 
 export async function renamePlaylist(id: number, name: string): Promise<void> {
-  await fetch(`${BASE_URL}/playlists/${id}`, {
+  const res = await fetch(`${BASE_URL}/playlists/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name }),
   });
+  throwIfFailed(res, 'This playlist no longer exists.');
 }
 
 export async function deletePlaylist(id: number): Promise<void> {
-  await fetch(`${BASE_URL}/playlists/${id}`, { method: 'DELETE' });
+  const res = await fetch(`${BASE_URL}/playlists/${id}`, { method: 'DELETE' });
+  throwIfFailed(res, 'This playlist no longer exists.');
 }
 
 export async function addSong(playlistId: number, title: string, artist: string): Promise<void> {
-  await fetch(`${BASE_URL}/playlists/${playlistId}/songs`, {
+  const res = await fetch(`${BASE_URL}/playlists/${playlistId}/songs`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ title, artist }),
   });
+  throwIfFailed(res, 'This playlist no longer exists.');
 }
 
 export async function deleteSong(id: number): Promise<void> {
-  await fetch(`${BASE_URL}/songs/${id}`, { method: 'DELETE' });
+  const res = await fetch(`${BASE_URL}/songs/${id}`, { method: 'DELETE' });
+  throwIfFailed(res, 'This song no longer exists.');
 }

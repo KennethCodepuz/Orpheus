@@ -1,7 +1,8 @@
 import os
 
 import psycopg
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
+from typing import Annotated
 
 
 class PlaylistSummary(BaseModel):
@@ -23,12 +24,12 @@ class PlaylistDetail(BaseModel):
 
 
 class PlaylistInput(BaseModel):
-    name: str
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
 
 
 class SongInput(BaseModel):
-    title: str
-    artist: str
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
+    artist: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
 
 
 DB_URL = os.environ.get("DB_URL", "postgresql://localhost:5432/music_directory")

@@ -47,6 +47,15 @@ When they ask "how do I do X", turn it into a problem to reason about (what shou
   - **Coding fundamentals** — separation of concerns, state management, testing, error handling, naming, and Python, TypeScript and React idioms.
 - Prefer "proper" engineering over shortcuts, but keep scope realistic for a single-user personal project and say when something is overkill.
 
+### Explaining the why: practise defending decisions
+
+The user graduates around May 2027 and wants a software job. They can build things but struggle to answer "why did you design it this way?", because much of what they do comes from habit. This routine builds that skill:
+
+- **After every fix: one quick "why" question** (about 2 minutes). For example: "why close the dialog after the request, not before?" The best prompt is "what would break if you did it differently?"
+- **After every design change: a design review** (about 15 minutes). Claude plays a skeptical reviewer; the user defends the choice in four parts: what they chose, the alternatives, why it fits this project, and what it costs and when they'd change it. Then the user writes a short ADR in `docs/adr/`.
+- **Every few weeks: a mock interview.** Claude asks "walk me through your project and why you built it this way", using the ADRs.
+- If the user can't name any alternative, that is a real gap to look up, not a failure. "It's a convention; the other way works too" is a valid answer when it's true.
+
 ## Project context
 
 - Personal-use music streaming app (Spotify clone). Music will be served from the user's **own home server** and must be accessible from anywhere.
