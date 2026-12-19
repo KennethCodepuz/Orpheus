@@ -89,17 +89,25 @@ def get_playlist(playlist_id: int) -> PlaylistDetail | None:
         name=row[0],
         songs=[Song(id=s[0], title=s[1], artist=s[2]) for s in songs],
     )
+
+
 def create_playlist(name: str) -> PlaylistSummary:
     with connect() as conn:
         new_id = conn.execute("INSERT INTO playlists (name) VALUES (%s) RETURNING id", (name,)).fetchone()[0]
     return PlaylistSummary(id=new_id, name=name, song_count=0)
+
+
 def rename_playlist(playlist_id: int, name: str):
     with connect() as conn:
         conn.execute("UPDATE playlists SET name = %s WHERE id = %s", (name, playlist_id))
+
+
 def delete_playlist(playlist_id: int):
     with connect() as conn:
         conn.execute("DELETE FROM songs WHERE playlist_id = %s", (playlist_id,))
         conn.execute("DELETE FROM playlists WHERE id = %s", (playlist_id,))
+
+
 def add_song(playlist_id: int, song: SongInput) -> Song | None:
     with connect() as conn:
         try:
