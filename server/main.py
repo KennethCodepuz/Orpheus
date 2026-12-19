@@ -45,7 +45,10 @@ def delete_playlist(playlist_id: int):
 
 @app.post("/playlists/{playlist_id}/songs", status_code=201)
 def add_song(playlist_id: int, body: db.SongInput) -> db.Song:
-    return db.add_song(playlist_id, body)
+    song = db.add_song(playlist_id, body)
+    if song is None:
+        raise HTTPException(status_code=404, detail="Playlist does not exist")
+    return song
 
 
 @app.delete("/songs/{song_id}", status_code=204)
