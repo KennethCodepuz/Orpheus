@@ -9,6 +9,7 @@ import { AlertContent, AlertDialog } from '../../components/AlertDialog';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { FormDialog } from '../../components/FormDialog';
 import { PlaylistArtwork } from '../../components/PlaylistArtwork';
+import { messageFor, songCount } from '../../format';
 import { colors } from '../../theme';
 
 export default function PlaylistScreen() {
@@ -109,7 +110,7 @@ export default function PlaylistScreen() {
                 </View>
                 <Text style={styles.title}>{playlist.name}</Text>
                 <View style={styles.meta}>
-                  <Text style={styles.subtitle}>Playlist • {playlist.songs.length} songs</Text>
+                  <Text style={styles.subtitle}>Playlist • {songCount(playlist.songs.length)}</Text>
                   <Pressable style={styles.addButton} onPress={() => setShowAddDialog(true)}>
                     <Ionicons name="add" size={18} color={colors.background} />
                     <Text style={styles.addButtonText}>Add song</Text>
@@ -166,10 +167,6 @@ export default function PlaylistScreen() {
       {alert && <AlertDialog {...alert} onDismiss={() => setAlert(null)} />}
     </SafeAreaView>
   );
-}
-
-function messageFor(error: unknown) {
-  return error instanceof ApiError ? error.message : "Couldn't reach the server. Check your connection and try again.";
 }
 
 const styles = StyleSheet.create({

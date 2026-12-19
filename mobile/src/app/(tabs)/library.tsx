@@ -9,6 +9,7 @@ import { AlertContent, AlertDialog } from '../../components/AlertDialog';
 import { FormDialog } from '../../components/FormDialog';
 import { PlaylistArtwork } from '../../components/PlaylistArtwork';
 import { ErrorBanner } from '../../components/ErrorBanner';
+import { messageFor, songCount } from '../../format';
 import { colors } from '../../theme';
 
 
@@ -22,6 +23,8 @@ export default function LibraryScreen() {
   const [disabledButtons, setDisabledButtons] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [alert, setAlert] = useState<AlertContent | null>(null);
+  // A list, because a second playlist can be deleted while the first is still in progress.
+  const [deletingIds, setDeletingIds] = useState<number[]>([]);
 
   async function reload() {
     try {
@@ -46,7 +49,7 @@ export default function LibraryScreen() {
   function openMenu(playlist: PlaylistSummary) {
     setAlert({
       title: playlist.name,
-      message: `Playlist • ${playlist.song_count} songs`,
+      message: `Playlist • ${songCount(playlist.song_count)}`,
       artworkId: playlist.id,
       buttons: [
         { text: 'Rename', icon: 'pencil-outline', onPress: () => setRenaming(playlist) },
@@ -54,15 +57,34 @@ export default function LibraryScreen() {
           text: 'Delete',
           icon: 'trash-outline',
           style: 'destructive',
-          onPress: async () => {
-            await apiOperations(() => deletePlaylist(playlist.id), reload, (message) =>
-              setAlert({ title: `Couldn't delete ${playlist.name}`, message, buttons: [{ text: 'OK', style: 'primary' }] }),
-            );
-          },
+          onPress: () => confirmDelete(playlist),
         },
         { text: 'Cancel', style: 'cancel' },
       ],
     });
+  }
+
+  function confirmDelete(playlist: PlaylistSummary) {
+    setAlert({
+      title: `Delete ${playlist.name}?`,
+      message:
+        playlist.song_count === 0
+          ? "This can't be undone."
+          : `This also deletes its ${songCount(playlist.song_count)} and can't be undone.`,
+      artworkId: playlist.id,
+      buttons: [
+        { text: 'Delete playlist', icon: 'trash-outline', style: 'destructive', onPress: () => handleDelete(playlist) },
+        { text: 'Cancel', style: 'cancel' },
+      ],
+    });
+  }
+
+  async function handleDelete(playlist: PlaylistSummary) {
+    setDeletingIds((ids) => [...ids, playlist.id]);
+    await apiOperations(() => deletePlaylist(playlist.id), reload, (message) =>
+      setAlert({ title: `Couldn't delete ${playlist.name}`, message, buttons: [{ text: 'OK', style: 'primary' }] }),
+    );
+    setDeletingIds((ids) => ids.filter((id) => id !== playlist.id));
   }
 
   const onRefresh = () => {
@@ -92,26 +114,37 @@ export default function LibraryScreen() {
       ) : (
         <View style={styles.content}>
           {playlistsError && playlists.length != 0 && (
-            <ErrorBanner message="Couldn't Load Playlist"/>
+            <ErrorBanner message="Couldn't Load Playlist" onRetry={onRefresh} />
 
          ) }
           <FlatList
             data={playlists}
             keyExtractor={(p) => String(p.id)}
-            renderItem={({ item }) => (
-              <Pressable style={styles.row} onPress={() => router.push(`/playlist/${item.id}`)}>
-                <PlaylistArtwork playlistId={item.id} size={64} />
-                <View style={styles.rowText}>
-                  <Text style={styles.name} numberOfLines={1}>
-                    {item.name}
-                  </Text>
-                  <Text style={styles.subtitle}>Playlist • {item.song_count} songs</Text>
-                </View>
-                <Pressable onPress={() => openMenu(item)} accessibilityLabel={`More options for ${item.name}`} hitSlop={12}>
-                  <Ionicons name="ellipsis-vertical" size={20} color={colors.textSecondary} />
+            renderItem={({ item }) => {
+              const deleting = deletingIds.includes(item.id);
+              return (
+                <Pressable
+                  style={[styles.row, deleting && styles.rowDeleting]}
+                  onPress={() => router.push(`/playlist/${item.id}`)}
+                  disabled={deleting}
+                >
+                  <PlaylistArtwork playlistId={item.id} size={64} />
+                  <View style={styles.rowText}>
+                    <Text style={styles.name} numberOfLines={1}>
+                      {item.name}
+                    </Text>
+                    <Text style={styles.subtitle}>{deleting ? 'Deleting…' : `Playlist • ${songCount(item.song_count)}`}</Text>
+                  </View>
+                  {deleting ? (
+                    <ActivityIndicator size="small" color={colors.textPrimary} />
+                  ) : (
+                    <Pressable onPress={() => openMenu(item)} accessibilityLabel={`More options for ${item.name}`} hitSlop={12}>
+                      <Ionicons name="ellipsis-vertical" size={20} color={colors.textSecondary} />
+                    </Pressable>
+                  )}
                 </Pressable>
-              </Pressable>
-            )}
+              );
+            }}
             ListEmptyComponent={
                loading && playlists.length == 0 ? <ActivityIndicator style={styles.spinner} size="large" color={colors.accent} /> : <EmptyPlaylist onCreate={() => setShowCreateDialog(true)} />
             }
@@ -199,12 +232,14 @@ async function apiOperations<T>(operation: () => Promise<T>, reload: () => Promi
     return true;
   } catch (error) {
     if(error instanceof ApiError) {
-      console.error(`Server responded with ${error.status}:`, error.message);
+      console.log(`Server responded with ${error.status}:`, error.message);
       setError(error.message);
+      // The item is already gone, so the list on screen is out of date.
+      if (error.status === 404) await reload();
       return false;
     }
     console.log("APIOPERATINS: ", error);
-    setError("Network Error");
+    setError(messageFor(error));
     return false;
   }
 }
@@ -214,6 +249,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
   heading: { flex: 1, color: colors.textPrimary, fontSize: 24, fontWeight: 'bold' },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, gap: 12 },
+  rowDeleting: { opacity: 0.5 },
   content: { flex: 1 },
   rowText: { flex: 1, gap: 2 },
   name: { color: colors.textPrimary, fontSize: 16 },
