@@ -23,7 +23,6 @@ export default function LibraryScreen() {
   const [disabledButtons, setDisabledButtons] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [alert, setAlert] = useState<AlertContent | null>(null);
-  // A list, because a second playlist can be deleted while the first is still in progress.
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
 
   async function reload() {
@@ -234,7 +233,6 @@ async function apiOperations<T>(operation: () => Promise<T>, reload: () => Promi
     if(error instanceof ApiError) {
       console.log(`Server responded with ${error.status}:`, error.message);
       setError(error.message);
-      // The item is already gone, so the list on screen is out of date.
       if (error.status === 404) await reload();
       return false;
     }
