@@ -97,15 +97,17 @@ def create_playlist(name: str) -> PlaylistSummary:
     return PlaylistSummary(id=new_id, name=name, song_count=0)
 
 
-def rename_playlist(playlist_id: int, name: str):
+def rename_playlist(playlist_id: int, name: str) -> int:
     with connect() as conn:
-        conn.execute("UPDATE playlists SET name = %s WHERE id = %s", (name, playlist_id))
+        renamed = conn.execute("UPDATE playlists SET name = %s WHERE id = %s", (name, playlist_id))
+        return renamed.rowcount
 
 
-def delete_playlist(playlist_id: int):
-    with connect() as conn:
+def delete_playlist(playlist_id: int) -> int:
+    with connect() as conn, conn.transaction():
         conn.execute("DELETE FROM songs WHERE playlist_id = %s", (playlist_id,))
-        conn.execute("DELETE FROM playlists WHERE id = %s", (playlist_id,))
+        cur = conn.execute("DELETE FROM playlists WHERE id = %s", (playlist_id,))
+        return cur.rowcount
 
 
 def add_song(playlist_id: int, song: SongInput) -> Song | None:
@@ -120,6 +122,7 @@ def add_song(playlist_id: int, song: SongInput) -> Song | None:
             return None
 
 
-def delete_song(song_id: int):
+def delete_song(song_id: int) -> int:
     with connect() as conn:
-        conn.execute("DELETE FROM songs WHERE id = %s", (song_id,))
+        deleted = conn.execute("DELETE FROM songs WHERE id = %s", (song_id,))
+        return deleted.rowcount

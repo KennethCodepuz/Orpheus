@@ -214,12 +214,10 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
   heading: { flex: 1, color: colors.textPrimary, fontSize: 24, fontWeight: 'bold' },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, gap: 12 },
-  // Fills the space below the header, so the list can scroll and the empty state can center.
   content: { flex: 1 },
   rowText: { flex: 1, gap: 2 },
   name: { color: colors.textPrimary, fontSize: 16 },
   subtitle: { color: colors.textSecondary, fontSize: 14 },
-  // flexGrow lets the empty state fill the screen so it can center vertically.
   listContent: { flexGrow: 1 },
   spinner: { flex: 1 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20, paddingHorizontal: 32 },
