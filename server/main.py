@@ -35,25 +35,31 @@ def get_playlist(playlist_id: int) -> db.PlaylistDetail:
 
 @app.put("/playlists/{playlist_id}", status_code=204)
 def rename_playlist(playlist_id: int, body: db.PlaylistInput):
-    db.rename_playlist(playlist_id, body.name)
+    renamed = db.rename_playlist(playlist_id, body.name)
+    if renamed == 0:
+        raise HTTPException(status_code=404, detail="Playlist not found.")
 
 
 @app.delete("/playlists/{playlist_id}", status_code=204)
 def delete_playlist(playlist_id: int):
-    db.delete_playlist(playlist_id)
+    deleted = db.delete_playlist(playlist_id)
+    if deleted == 0:
+        raise HTTPException(status_code=404, detail="Playlist not found.")
 
 
 @app.post("/playlists/{playlist_id}/songs", status_code=201)
 def add_song(playlist_id: int, body: db.SongInput) -> db.Song:
     song = db.add_song(playlist_id, body)
     if song is None:
-        raise HTTPException(status_code=404, detail="Playlist does not exist")
+        raise HTTPException(status_code=404, detail="Playlist not found.")
     return song
 
 
 @app.delete("/songs/{song_id}", status_code=204)
 def delete_song(song_id: int):
-    db.delete_song(song_id)
+    deleted = db.delete_song(song_id)
+    if deleted == 0:
+        raise HTTPException(status_code=404, detail="Song not found.")
 
 
 if __name__ == "__main__":
