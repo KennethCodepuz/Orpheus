@@ -103,7 +103,7 @@ def rename_playlist(playlist_id: int, name: str):
 
 
 def delete_playlist(playlist_id: int):
-    with connect() as conn:
+    with connect() as conn, conn.transaction():
         conn.execute("DELETE FROM songs WHERE playlist_id = %s", (playlist_id,))
         conn.execute("DELETE FROM playlists WHERE id = %s", (playlist_id,))
 
