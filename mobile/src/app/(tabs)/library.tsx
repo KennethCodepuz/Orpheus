@@ -23,7 +23,6 @@ export default function LibraryScreen() {
   const [disabledButtons, setDisabledButtons] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [alert, setAlert] = useState<AlertContent | null>(null);
-  // A list, because a second playlist can be deleted while the first is still in progress.
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
 
   async function reload() {
