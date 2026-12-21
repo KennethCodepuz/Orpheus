@@ -1,9 +1,14 @@
 from contextlib import asynccontextmanager
 
+from fastapi.responses import FileResponse
 import uvicorn
 from fastapi import FastAPI, HTTPException
+from pathlib import Path
 
 import database as db
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+FILES_DIR = BASE_DIR / "Music"
 
 
 @asynccontextmanager
@@ -60,6 +65,22 @@ def delete_song(song_id: int):
     deleted = db.delete_song(song_id)
     if deleted == 0:
         raise HTTPException(status_code=404, detail="Song not found.")
+
+
+@app.get("/test/song/{song_id}", status_code=204)
+def get_song(song_id: int):
+    SONGS = {
+        0: "Ben_Platt_Grow_As_We_Go",
+        1: "Dan_Stevens_Evermore",
+        2: "Hozier_Do_I_Wanna_Know",
+        3: "Mandy_Moore_Zachary_Levi_I_See_the_Light",
+        4: "Mena_Massoud_Naomi_Scott_A_Whole_New_World"
+    }
+
+    if song_id not in SONGS:
+        raise HTTPException(status_code=404, detail="Song not found.")
+    return FileResponse(FILES_DIR / f"{SONGS[song_id]}.mp3")
+
 
 
 if __name__ == "__main__":
