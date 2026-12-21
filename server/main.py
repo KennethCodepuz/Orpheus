@@ -67,7 +67,7 @@ def delete_song(song_id: int):
         raise HTTPException(status_code=404, detail="Song not found.")
 
 
-@app.get("/test/song/{song_id}", status_code=204)
+@app.get("/test/song/{song_id}")
 def get_song(song_id: int):
     SONGS = {
         0: "Ben_Platt_Grow_As_We_Go",
