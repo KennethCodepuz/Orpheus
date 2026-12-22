@@ -54,6 +54,12 @@ export async function deletePlaylist(id: number): Promise<void> {
   throwIfFailed(res, 'This playlist no longer exists.');
 }
 
+export async function getSongs(): Promise<Song[]> {
+  const res = await fetch(`${BASE_URL}/songs`);
+  throwIfFailed(res);
+  return res.json();
+}
+
 export async function addSong(playlistId: number, title: string, artist: string): Promise<void> {
   const res = await fetch(`${BASE_URL}/playlists/${playlistId}/songs`, {
     method: 'POST',
