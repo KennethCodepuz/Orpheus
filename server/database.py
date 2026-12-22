@@ -11,7 +11,6 @@ class PlaylistSummary(BaseModel):
     name: str
     song_count: int
 
-
 class Song(BaseModel):
     id: int
     title: str
@@ -82,10 +81,18 @@ def create_tables():
 def list_playlists() -> list[PlaylistSummary]:
     with connect() as conn:
         rows = conn.execute(
-            "SELECT p.id, p.name, (SELECT COUNT(*) FROM songs s WHERE s.playlist_id = p.id) "
+            "SELECT p.id, p.name, (SELECT COUNT(*) FROM playlist_x_songs pxs WHERE pxs.playlist_id = p.id) "
             "FROM playlists p ORDER BY p.id"
         ).fetchall()
     return [PlaylistSummary(id=r[0], name=r[1], song_count=r[2]) for r in rows]
+
+
+def list_songs() -> list[Song]:
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT id, title, artist FROM songs ORDER BY id ASC"
+        ).fetchall()
+    return [Song(id=r[0], title=r[1], artist=r[2]) for r in rows]
 
 
 def get_playlist(playlist_id: int) -> PlaylistDetail | None:
@@ -94,7 +101,7 @@ def get_playlist(playlist_id: int) -> PlaylistDetail | None:
         if row is None:
             return None
         songs = conn.execute(
-            "SELECT id, title, artist FROM songs WHERE playlist_id = %s ORDER BY id", (playlist_id,)
+            "SELECT s.id, s.title, s.artist FROM playlist_x_songs AS pxs INNER JOIN songs AS s ON pxs.song_id = s.id WHERE pxs.playlist_id = %s ORDER BY pxs.position ASC", (playlist_id,)
         ).fetchall()
     return PlaylistDetail(
         id=playlist_id,
@@ -116,8 +123,7 @@ def rename_playlist(playlist_id: int, name: str) -> int:
 
 
 def delete_playlist(playlist_id: int) -> int:
-    with connect() as conn, conn.transaction():
-        conn.execute("DELETE FROM songs WHERE playlist_id = %s", (playlist_id,))
+    with connect() as conn:
         cur = conn.execute("DELETE FROM playlists WHERE id = %s", (playlist_id,))
         return cur.rowcount
 

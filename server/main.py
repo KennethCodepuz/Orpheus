@@ -81,6 +81,10 @@ def get_song(song_id: int):
         raise HTTPException(status_code=404, detail="Song not found.")
     return FileResponse(FILES_DIR / f"{SONGS[song_id]}.mp3")
 
+@app.get("/songs")
+def get_all_songs():
+    return db.list_songs()
+
 
 
 if __name__ == "__main__":
