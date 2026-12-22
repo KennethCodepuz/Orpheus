@@ -59,9 +59,21 @@ def create_tables():
             """
             CREATE TABLE IF NOT EXISTS songs (
                 id          SERIAL PRIMARY KEY,
-                playlist_id INT NOT NULL REFERENCES playlists(id),
                 title       TEXT NOT NULL,
-                artist      TEXT NOT NULL
+                artist      TEXT NOT NULL,
+                filename    TEXT NOT NULL UNIQUE
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS playlist_x_songs(
+                playlist_id INT REFERENCES playlists(id) ON DELETE CASCADE,
+                song_id INT REFERENCES songs(id) ON DELETE CASCADE,
+                position SERIAL NOT NULL,
+                added_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+                PRIMARY KEY (playlist_id, song_id)
             )
             """
         )
