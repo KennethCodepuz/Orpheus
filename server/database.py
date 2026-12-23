@@ -1,9 +1,9 @@
 import os
 
 import psycopg
-from psycopg.errors import ForeignKeyViolation
+from psycopg.errors import ForeignKeyViolation, UniqueViolation
 from pydantic import BaseModel, StringConstraints
-from typing import Annotated
+from typing import Annotated, Dict
 
 
 class PlaylistSummary(BaseModel):
@@ -28,9 +28,16 @@ class PlaylistInput(BaseModel):
 
 
 class SongInput(BaseModel):
-    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
-    artist: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
+    song_id: int
 
+class SongNotFound(Exception):
+    pass
+
+class PlaylistNotFound(Exception):
+    pass
+
+class SongAlreadyAdded(Exception):
+    pass
 
 DB_URL = os.environ.get("DB_URL", "postgresql://localhost:5432/music_directory")
 DB_USER = os.environ.get("DB_USER", "music_directory")
@@ -67,12 +74,19 @@ def create_tables():
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS playlist_x_songs(
-                playlist_id INT REFERENCES playlists(id) ON DELETE CASCADE,
-                song_id INT REFERENCES songs(id) ON DELETE CASCADE,
+                playlist_id INT,
+                song_id INT,
                 position SERIAL NOT NULL,
                 added_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
-                PRIMARY KEY (playlist_id, song_id)
+                CONSTRAINT fk_playlist
+                    FOREIGN KEY (playlist_id) REFERENCES playlists(id) ON DELETE CASCADE,
+
+                CONSTRAINT fk_song
+                    FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE,
+
+                CONSTRAINT pk_playlist_x_song
+                    PRIMARY KEY (playlist_id, song_id)
             )
             """
         )
@@ -128,16 +142,25 @@ def delete_playlist(playlist_id: int) -> int:
         return cur.rowcount
 
 
-def add_song(playlist_id: int, song: SongInput) -> Song | None:
+def add_song(playlist_id: int, song: SongInput) -> None:
     with connect() as conn:
         try:
-            new_id = conn.execute(
-                "INSERT INTO songs (playlist_id, title, artist) VALUES (%s, %s, %s) RETURNING id",
-                (playlist_id, song.title, song.artist),
-            ).fetchone()[0]
-            return Song(id=new_id, title=song.title, artist=song.artist)
-        except ForeignKeyViolation:
-            return None
+            conn.execute(
+                "INSERT INTO playlist_x_songs (playlist_id, song_id) VALUES (%s, %s)", (playlist_id, song.song_id),
+            )
+        except psycopg.errors.ForeignKeyViolation as e:
+
+            if e.diag.constraint_name == "fk_playlist":
+                raise PlaylistNotFound()
+
+            elif e.diag.constraint_name == "fk_song":
+                raise SongNotFound()
+
+            else:
+                raise
+        except UniqueViolation:
+            conn.rollback()
+            raise SongAlreadyAdded()
 
 
 def delete_song(song_id: int) -> int:
