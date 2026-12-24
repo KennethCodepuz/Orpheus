@@ -21,8 +21,8 @@ app = FastAPI(lifespan=lifespan)
 
 
 @app.get("/playlists")
-def list_playlists() -> list[db.PlaylistSummary]:
-    return db.list_playlists()
+def list_playlists(song_id: int | None = None) -> list[db.PlaylistSummary]:
+    return db.list_playlists(song_id)
 
 
 @app.post("/playlists", status_code=201)

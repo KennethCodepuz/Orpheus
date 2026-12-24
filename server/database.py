@@ -10,6 +10,7 @@ class PlaylistSummary(BaseModel):
     id: int
     name: str
     song_count: int
+    has_song: bool = False
 
 class Song(BaseModel):
     id: int
@@ -92,13 +93,16 @@ def create_tables():
         )
 
 
-def list_playlists() -> list[PlaylistSummary]:
+def list_playlists(song_id: int | None) -> list[PlaylistSummary]:
     with connect() as conn:
         rows = conn.execute(
-            "SELECT p.id, p.name, (SELECT COUNT(*) FROM playlist_x_songs pxs WHERE pxs.playlist_id = p.id) "
-            "FROM playlists p ORDER BY p.id"
-        ).fetchall()
-    return [PlaylistSummary(id=r[0], name=r[1], song_count=r[2]) for r in rows]
+            """SELECT p.id, p.name,
+                EXISTS (SELECT * FROM playlist_x_songs as pxs WHERE pxs.playlist_id = p.id AND pxs.song_id = %s) AS has_song,
+                    (SELECT COUNT(*) FROM playlist_x_songs as pxs WHERE pxs.playlist_id = p.id) AS song_count
+                        FROM playlists p ORDER BY p.id
+            """
+            , (song_id,)).fetchall()
+    return [PlaylistSummary(id=r[0], name=r[1], has_song=r[2], song_count=r[3]) for r in rows]
 
 
 def list_songs() -> list[Song]:
