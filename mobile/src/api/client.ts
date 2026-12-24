@@ -1,4 +1,4 @@
-export type PlaylistSummary = { id: number; name: string; song_count: number };
+export type PlaylistSummary = { id: number; name: string; song_count: number; has_song: boolean };
 export type Song = { id: number; title: string; artist: string };
 export type PlaylistDetail = { id: number; name: string; songs: Song[] };
 
@@ -19,8 +19,9 @@ function throwIfFailed(res: Response, notFoundMessage?: string) {
   if (!res.ok) throw new ApiError(res.status, 'Unexpected server error. Please try again.');
 }
 
-export async function getPlaylists(): Promise<PlaylistSummary[]> {
-  const res = await fetch(`${BASE_URL}/playlists`);
+export async function getPlaylists(songId?: number): Promise<PlaylistSummary[]> {
+  const query = songId === undefined ? '' : `?song_id=${songId}`;
+  const res = await fetch(`${BASE_URL}/playlists${query}`);
   throwIfFailed(res);
   return res.json();
 }
@@ -31,13 +32,14 @@ export async function getPlaylist(id: number): Promise<PlaylistDetail> {
   return res.json();
 }
 
-export async function createPlaylist(name: string): Promise<void> {
+export async function createPlaylist(name: string): Promise<PlaylistSummary> {
   const res = await fetch(`${BASE_URL}/playlists`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name }),
   });
   throwIfFailed(res);
+  return res.json();
 }
 
 export async function renamePlaylist(id: number, name: string): Promise<void> {
@@ -60,13 +62,13 @@ export async function getSongs(): Promise<Song[]> {
   return res.json();
 }
 
-export async function addSong(playlistId: number, title: string, artist: string): Promise<void> {
+export async function addSong(playlistId: number, songId: number): Promise<void> {
   const res = await fetch(`${BASE_URL}/playlists/${playlistId}/songs`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, artist }),
+    body: JSON.stringify({ song_id: songId }),
   });
-  throwIfFailed(res, 'This playlist no longer exists.');
+  throwIfFailed(res, 'This playlist or song no longer exists.');
 }
 
 export async function deleteSong(id: number): Promise<void> {

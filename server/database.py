@@ -163,7 +163,6 @@ def add_song(playlist_id: int, song: SongInput) -> None:
             else:
                 raise
         except UniqueViolation:
-            conn.rollback()
             raise SongAlreadyAdded()
 
 

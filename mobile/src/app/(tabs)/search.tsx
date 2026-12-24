@@ -1,10 +1,12 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+   import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getSongs, Song } from '../../api/client';
+import { AddToPlaylistSheet } from '../../components/AddToPlaylistSheet';
+import { AlertContent, AlertDialog } from '../../components/AlertDialog';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { colors } from '../../theme';
 
@@ -12,6 +14,8 @@ export default function SearchScreen() {
   const [songs, setSongs] = useState<Song[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [alert, setAlert] = useState<AlertContent | null>(null);
+  const [songToAdd, setSongToAdd] = useState<Song | null>(null);
 
   const reload = useCallback(async () => {
     setLoadFailed(false);
@@ -36,6 +40,17 @@ export default function SearchScreen() {
     reload();
   }
 
+  function openMenu(song: Song) {
+    setAlert({
+      title: song.title,
+      message: song.artist,
+      buttons: [
+        { text: 'Add to playlist', icon: 'add-circle-outline', onPress: () => setSongToAdd(song) },
+        { text: 'Cancel', style: 'cancel' },
+      ],
+    });
+  }
+
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <Text style={styles.heading}>Search</Text>
@@ -56,8 +71,8 @@ export default function SearchScreen() {
                     {item.artist}
                   </Text>
                 </View>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Add ${item.title} to a playlist`} hitSlop={12}>
-                  <Ionicons name="add" size={24} color={colors.textSecondary} />
+                <Pressable onPress={() => openMenu(item)} accessibilityLabel={`More options for ${item.title}`} hitSlop={12}>
+                  <Ionicons name="ellipsis-vertical" size={20} color={colors.textSecondary} />
                 </Pressable>
               </View>
             )}
@@ -84,6 +99,9 @@ export default function SearchScreen() {
       ) : (
         <ActivityIndicator style={styles.spinner} size="large" color={colors.accent} />
       )}
+
+      {alert && <AlertDialog {...alert} onDismiss={() => setAlert(null)} />}
+      {songToAdd && <AddToPlaylistSheet song={songToAdd} onDismiss={() => setSongToAdd(null)} />}
     </SafeAreaView>
   );
 }

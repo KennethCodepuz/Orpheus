@@ -224,7 +224,7 @@ function EmptyPlaylist({onCreate}: {onCreate: () => void}) {
   )
 }
 
-async function apiOperations<T>(operation: () => Promise<T>, reload: () => Promise<T>, setError: (message: string) => void) {
+async function apiOperations<T>(operation: () => Promise<T>, reload: () => Promise<void>, setError: (message: string) => void) {
   try {
     const response = await operation();
     await reload();
