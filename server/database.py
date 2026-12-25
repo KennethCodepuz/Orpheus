@@ -166,7 +166,7 @@ def add_song(playlist_id: int, song: SongInput) -> None:
             raise SongAlreadyAdded()
 
 
-def delete_song(song_id: int) -> int:
+def remove_song_from_playlist(playlist_id: int, song_id: int) -> int:
     with connect() as conn:
-        deleted = conn.execute("DELETE FROM songs WHERE id = %s", (song_id,))
+        deleted = conn.execute("DELETE FROM playlist_x_songs WHERE playlist_id = %s AND song_id = %s", (playlist_id, song_id))
         return deleted.rowcount

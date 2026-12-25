@@ -64,9 +64,9 @@ def add_song(playlist_id: int, body: db.SongInput):
         raise HTTPException(status_code=409, detail="Song already added to playlist.")
 
 
-@app.delete("/songs/{song_id}", status_code=204)
-def delete_song(song_id: int):
-    deleted = db.delete_song(song_id)
+@app.delete("/songs/{song_id}/playlist/{playlist_id}", status_code=204)
+def remove_song_from_playlist(playlist_id: int, song_id: int):
+    deleted = db.remove_song_from_playlist(playlist_id, song_id)
     if deleted == 0:
         raise HTTPException(status_code=404, detail="Song not found.")
 

@@ -69,7 +69,7 @@ export default function LibraryScreen() {
       message:
         playlist.song_count === 0
           ? "This can't be undone."
-          : `This also deletes its ${songCount(playlist.song_count)} and can't be undone.`,
+          : "Its songs won't be deleted. This can't be undone.",
       artworkId: playlist.id,
       buttons: [
         { text: 'Delete playlist', icon: 'trash-outline', style: 'destructive', onPress: () => handleDelete(playlist) },

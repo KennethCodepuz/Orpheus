@@ -71,7 +71,7 @@ export async function addSong(playlistId: number, songId: number): Promise<void>
   throwIfFailed(res, 'This playlist or song no longer exists.');
 }
 
-export async function deleteSong(id: number): Promise<void> {
-  const res = await fetch(`${BASE_URL}/songs/${id}`, { method: 'DELETE' });
-  throwIfFailed(res, 'This song no longer exists.');
+export async function removeSongFromPlaylist(playlistId: number, songId: number): Promise<void> {
+  const res = await fetch(`${BASE_URL}/songs/${songId}/playlist/${playlistId}`, { method: 'DELETE' });
+  throwIfFailed(res, 'This song is not in this playlist.');
 }

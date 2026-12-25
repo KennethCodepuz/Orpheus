@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ApiError, deleteSong, getPlaylist, PlaylistDetail, Song } from '../../api/client';
+import { ApiError, getPlaylist, PlaylistDetail, removeSongFromPlaylist, Song } from '../../api/client';
 import { AlertContent, AlertDialog } from '../../components/AlertDialog';
 import { ErrorBanner } from '../../components/ErrorBanner';
 import { PlaylistArtwork } from '../../components/PlaylistArtwork';
@@ -43,15 +43,19 @@ export default function PlaylistScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await deleteSong(song.id);
+              await removeSongFromPlaylist(playlistId, song.id);
               await reload();
             } catch (error) {
               console.log('Error:', error);
-              setAlert({
-                title: `Couldn't remove ${song.title}`,
-                message: messageFor(error),
-                buttons: [{ text: 'OK', style: 'primary' }],
-              });
+              if(error instanceof ApiError && error.status === 404) {
+                 reload();
+              }else {
+                 setAlert({
+                   title: `Couldn't remove ${song.title}`,
+                   message: messageFor(error),
+                   buttons: [{ text: 'OK', style: 'primary' }],
+                 });
+              }
             }
           },
         },
