@@ -166,6 +166,15 @@ def add_song(playlist_id: int, song: SongInput) -> None:
             raise SongAlreadyAdded()
 
 
+def get_song_filename(song_id: int) -> str | None:
+    with connect() as conn:
+        song = conn.execute(
+            "SELECT songs.filename FROM songs WHERE id = %s", (song_id,)
+        ).fetchone()
+        if song is None:
+            return None
+    return song[0]
+
 def remove_song_from_playlist(playlist_id: int, song_id: int) -> int:
     with connect() as conn:
         deleted = conn.execute("DELETE FROM playlist_x_songs WHERE playlist_id = %s AND song_id = %s", (playlist_id, song_id))

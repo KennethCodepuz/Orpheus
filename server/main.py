@@ -71,19 +71,14 @@ def remove_song_from_playlist(playlist_id: int, song_id: int):
         raise HTTPException(status_code=404, detail="Song not found.")
 
 
-@app.get("/test/song/{song_id}")
-def get_song(song_id: int):
-    SONGS = {
-        0: "Ben_Platt_Grow_As_We_Go",
-        1: "Dan_Stevens_Evermore",
-        2: "Hozier_Do_I_Wanna_Know",
-        3: "Mandy_Moore_Zachary_Levi_I_See_the_Light",
-        4: "Mena_Massoud_Naomi_Scott_A_Whole_New_World"
-    }
-
-    if song_id not in SONGS:
-        raise HTTPException(status_code=404, detail="Song not found.")
-    return FileResponse(FILES_DIR / f"{SONGS[song_id]}.mp3")
+@app.get("/song/audio/{song_id}")
+def get_song(song_id: int) -> FileResponse:
+    song = db.get_song_filename(song_id)
+    if song is None:
+        raise HTTPException(status_code=404, detail="Song does not exist.")
+    if not Path.is_file(FILES_DIR / f"{song}"):
+        raise HTTPException(status_code=404, detail="Audio not found.")
+    return FileResponse(FILES_DIR / f"{song}")
 
 @app.get("/songs")
 def get_all_songs():
