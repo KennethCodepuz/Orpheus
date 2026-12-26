@@ -12,6 +12,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.orpheus.music",
       "adaptiveIcon": {
         "backgroundColor": "#0F0A14",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -26,6 +27,7 @@
       "expo-router",
       "expo-font",
       "expo-status-bar",
+      "./plugins/withShortObjectPaths",
       ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false }]
     ]
   }
