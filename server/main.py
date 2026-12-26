@@ -71,7 +71,7 @@ def remove_song_from_playlist(playlist_id: int, song_id: int):
         raise HTTPException(status_code=404, detail="Song not found.")
 
 
-@app.get("/song/audio/{song_id}")
+@app.get("/songs/{song_id}/audio")
 def get_song(song_id: int) -> FileResponse:
     song = db.get_song_filename(song_id)
     if song is None:

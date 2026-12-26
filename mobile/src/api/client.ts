@@ -62,6 +62,10 @@ export async function getSongs(): Promise<Song[]> {
   return res.json();
 }
 
+export function songAudioUrl(id: number) {
+  return `${BASE_URL}/songs/${id}/audio`;
+}
+
 export async function addSong(playlistId: number, songId: number): Promise<void> {
   const res = await fetch(`${BASE_URL}/playlists/${playlistId}/songs`, {
     method: 'POST',

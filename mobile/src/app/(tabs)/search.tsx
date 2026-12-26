@@ -8,9 +8,11 @@ import { getSongs, Song } from '../../api/client';
 import { AddToPlaylistSheet } from '../../components/AddToPlaylistSheet';
 import { AlertContent, AlertDialog } from '../../components/AlertDialog';
 import { ErrorBanner } from '../../components/ErrorBanner';
+import { usePlayer } from '../../components/PlayerProvider';
 import { colors } from '../../theme';
 
 export default function SearchScreen() {
+  const { playSong } = usePlayer();
   const [songs, setSongs] = useState<Song[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -63,14 +65,19 @@ export default function SearchScreen() {
             keyExtractor={(s) => String(s.id)}
             renderItem={({ item }) => (
               <View style={styles.row}>
-                <View style={styles.rowText}>
+                <Pressable
+                  onPress={() => playSong(item)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Play ${item.title}`}
+                  style={({ pressed }) => [styles.rowText, pressed && { opacity: 0.6 }]}
+                >
                   <Text style={styles.songTitle} numberOfLines={1}>
                     {item.title}
                   </Text>
                   <Text style={styles.artist} numberOfLines={1}>
                     {item.artist}
                   </Text>
-                </View>
+                </Pressable>
                 <Pressable onPress={() => openMenu(item)} accessibilityLabel={`More options for ${item.title}`} hitSlop={12}>
                   <Ionicons name="ellipsis-vertical" size={20} color={colors.textSecondary} />
                 </Pressable>

@@ -7,11 +7,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, getPlaylist, PlaylistDetail, removeSongFromPlaylist, Song } from '../../api/client';
 import { AlertContent, AlertDialog } from '../../components/AlertDialog';
 import { ErrorBanner } from '../../components/ErrorBanner';
+import { MiniPlayer } from '../../components/MiniPlayer';
+import { usePlayer } from '../../components/PlayerProvider';
 import { PlaylistArtwork } from '../../components/PlaylistArtwork';
 import { messageFor, songCount } from '../../format';
 import { colors } from '../../theme';
 
 export default function PlaylistScreen() {
+  const { playSong } = usePlayer();
   const { id } = useLocalSearchParams<{ id: string }>();
   const playlistId = Number(id);
   const [playlist, setPlaylist] = useState<PlaylistDetail | null>(null);
@@ -100,14 +103,19 @@ export default function PlaylistScreen() {
             }
             renderItem={({ item }) => (
               <View style={styles.row}>
-                <View style={styles.rowText}>
+                <Pressable
+                  onPress={() => playSong(item)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Play ${item.title}`}
+                  style={({ pressed }) => [styles.rowText, pressed && { opacity: 0.6 }]}
+                >
                   <Text style={styles.songTitle} numberOfLines={1}>
                     {item.title}
                   </Text>
                   <Text style={styles.subtitle} numberOfLines={1}>
                     {item.artist}
                   </Text>
-                </View>
+                </Pressable>
                 <Pressable onPress={() => openMenu(item)} accessibilityLabel={`More options for ${item.title}`} hitSlop={12}>
                   <Ionicons name="ellipsis-vertical" size={20} color={colors.textSecondary} />
                 </Pressable>
@@ -129,6 +137,7 @@ export default function PlaylistScreen() {
         <ActivityIndicator style={styles.spinner} size="large" color={colors.accent} />
       )}
 
+      <MiniPlayer />
       {alert && <AlertDialog {...alert} onDismiss={() => setAlert(null)} />}
     </SafeAreaView>
   );

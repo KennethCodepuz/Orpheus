@@ -1,7 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Tabs } from 'expo-router/js-tabs';
+import { BottomTabBar, Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
+import { View } from 'react-native';
 
+import { MiniPlayer } from '../../components/MiniPlayer';
 import { colors } from '../../theme';
 
 function tabIcon(name: ComponentProps<typeof Ionicons>['name']) {
@@ -13,6 +15,12 @@ function tabIcon(name: ComponentProps<typeof Ionicons>['name']) {
 export default function TabsLayout() {
   return (
     <Tabs
+      tabBar={(props) => (
+        <View style={{ backgroundColor: colors.background }}>
+          <MiniPlayer />
+          <BottomTabBar {...props} />
+        </View>
+      )}
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.background },
