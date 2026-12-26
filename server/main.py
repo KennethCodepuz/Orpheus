@@ -1,9 +1,14 @@
 from contextlib import asynccontextmanager
 
+from fastapi.responses import FileResponse
 import uvicorn
 from fastapi import FastAPI, HTTPException
+from pathlib import Path
 
 import database as db
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+FILES_DIR = BASE_DIR / "Music"
 
 
 @asynccontextmanager
@@ -16,8 +21,8 @@ app = FastAPI(lifespan=lifespan)
 
 
 @app.get("/playlists")
-def list_playlists() -> list[db.PlaylistSummary]:
-    return db.list_playlists()
+def list_playlists(song_id: int | None = None) -> list[db.PlaylistSummary]:
+    return db.list_playlists(song_id)
 
 
 @app.post("/playlists", status_code=201)
@@ -47,19 +52,38 @@ def delete_playlist(playlist_id: int):
         raise HTTPException(status_code=404, detail="Playlist not found.")
 
 
-@app.post("/playlists/{playlist_id}/songs", status_code=201)
-def add_song(playlist_id: int, body: db.SongInput) -> db.Song:
-    song = db.add_song(playlist_id, body)
-    if song is None:
+@app.post("/playlists/{playlist_id}/songs", status_code=204)
+def add_song(playlist_id: int, body: db.SongInput):
+    try:
+        db.add_song(playlist_id, body)
+    except db.PlaylistNotFound:
         raise HTTPException(status_code=404, detail="Playlist not found.")
-    return song
+    except db.SongNotFound:
+        raise HTTPException(status_code=404, detail="Song not found.")
+    except db.SongAlreadyAdded:
+        raise HTTPException(status_code=409, detail="Song already added to playlist.")
 
 
-@app.delete("/songs/{song_id}", status_code=204)
-def delete_song(song_id: int):
-    deleted = db.delete_song(song_id)
+@app.delete("/songs/{song_id}/playlist/{playlist_id}", status_code=204)
+def remove_song_from_playlist(playlist_id: int, song_id: int):
+    deleted = db.remove_song_from_playlist(playlist_id, song_id)
     if deleted == 0:
         raise HTTPException(status_code=404, detail="Song not found.")
+
+
+@app.get("/songs/{song_id}/audio")
+def get_song(song_id: int) -> FileResponse:
+    song = db.get_song_filename(song_id)
+    if song is None:
+        raise HTTPException(status_code=404, detail="Song does not exist.")
+    if not Path.is_file(FILES_DIR / f"{song}"):
+        raise HTTPException(status_code=404, detail="Audio not found.")
+    return FileResponse(FILES_DIR / f"{song}")
+
+@app.get("/songs")
+def get_all_songs():
+    return db.list_songs()
+
 
 
 if __name__ == "__main__":

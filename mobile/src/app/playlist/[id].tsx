@@ -4,22 +4,21 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { addSong, ApiError, deleteSong, getPlaylist, PlaylistDetail, Song } from '../../api/client';
+import { ApiError, getPlaylist, PlaylistDetail, removeSongFromPlaylist, Song } from '../../api/client';
 import { AlertContent, AlertDialog } from '../../components/AlertDialog';
 import { ErrorBanner } from '../../components/ErrorBanner';
-import { FormDialog } from '../../components/FormDialog';
+import { MiniPlayer } from '../../components/MiniPlayer';
+import { usePlayer } from '../../components/PlayerProvider';
 import { PlaylistArtwork } from '../../components/PlaylistArtwork';
 import { messageFor, songCount } from '../../format';
 import { colors } from '../../theme';
 
 export default function PlaylistScreen() {
+  const { playSong } = usePlayer();
   const { id } = useLocalSearchParams<{ id: string }>();
   const playlistId = Number(id);
   const [playlist, setPlaylist] = useState<PlaylistDetail | null>(null);
   const [loadError, setLoadError] = useState<'deleted' | 'failed' | null>(null);
-  const [showAddDialog, setShowAddDialog] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const [addError, setAddError] = useState('');
   const [alert, setAlert] = useState<AlertContent | null>(null);
 
   async function reload() {
@@ -36,26 +35,6 @@ export default function PlaylistScreen() {
     reload();
   }, [playlistId]);
 
-  async function handleAddSong(title: string, artist: string) {
-    setAdding(true);
-    setAddError('');
-    try {
-      await addSong(playlistId, title, artist);
-      await reload();
-      setShowAddDialog(false);
-    } catch (error) {
-      console.log('Error:', error);
-      if (error instanceof ApiError && error.status === 404) {
-        setShowAddDialog(false);
-        setLoadError('deleted');
-      } else {
-        setAddError(messageFor(error));
-      }
-    } finally {
-      setAdding(false);
-    }
-  }
-
   function openMenu(song: Song) {
     setAlert({
       title: song.title,
@@ -67,15 +46,19 @@ export default function PlaylistScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await deleteSong(song.id);
+              await removeSongFromPlaylist(playlistId, song.id);
               await reload();
             } catch (error) {
               console.log('Error:', error);
-              setAlert({
-                title: `Couldn't remove ${song.title}`,
-                message: messageFor(error),
-                buttons: [{ text: 'OK', style: 'primary' }],
-              });
+              if(error instanceof ApiError && error.status === 404) {
+                 reload();
+              }else {
+                 setAlert({
+                   title: `Couldn't remove ${song.title}`,
+                   message: messageFor(error),
+                   buttons: [{ text: 'OK', style: 'primary' }],
+                 });
+              }
             }
           },
         },
@@ -111,7 +94,7 @@ export default function PlaylistScreen() {
                 <Text style={styles.title}>{playlist.name}</Text>
                 <View style={styles.meta}>
                   <Text style={styles.subtitle}>Playlist • {songCount(playlist.songs.length)}</Text>
-                  <Pressable style={styles.addButton} onPress={() => setShowAddDialog(true)}>
+                  <Pressable style={styles.addButton} onPress={() => router.dismissTo('/search')}>
                     <Ionicons name="add" size={18} color={colors.background} />
                     <Text style={styles.addButtonText}>Add song</Text>
                   </Pressable>
@@ -120,14 +103,19 @@ export default function PlaylistScreen() {
             }
             renderItem={({ item }) => (
               <View style={styles.row}>
-                <View style={styles.rowText}>
+                <Pressable
+                  onPress={() => playSong(item)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Play ${item.title}`}
+                  style={({ pressed }) => [styles.rowText, pressed && { opacity: 0.6 }]}
+                >
                   <Text style={styles.songTitle} numberOfLines={1}>
                     {item.title}
                   </Text>
                   <Text style={styles.subtitle} numberOfLines={1}>
                     {item.artist}
                   </Text>
-                </View>
+                </Pressable>
                 <Pressable onPress={() => openMenu(item)} accessibilityLabel={`More options for ${item.title}`} hitSlop={12}>
                   <Ionicons name="ellipsis-vertical" size={20} color={colors.textSecondary} />
                 </Pressable>
@@ -149,21 +137,7 @@ export default function PlaylistScreen() {
         <ActivityIndicator style={styles.spinner} size="large" color={colors.accent} />
       )}
 
-      {showAddDialog && (
-        <FormDialog
-          title="Add song"
-          fields={[{ label: 'Title', maxLength: 50 }, { label: 'Artist', maxLength:50 }]}
-          confirmLabel="Add"
-          onDismiss={() => {
-            setShowAddDialog(false);
-            setAddError('');
-          }}
-          onConfirm={([title, artist]) => handleAddSong(title, artist)}
-          disabled={adding}
-          errorMessage={addError}
-        />
-      )}
-
+      <MiniPlayer />
       {alert && <AlertDialog {...alert} onDismiss={() => setAlert(null)} />}
     </SafeAreaView>
   );
