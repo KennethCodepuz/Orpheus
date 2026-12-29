@@ -1,7 +1,7 @@
 import os
 
 import psycopg
-from psycopg.errors import ForeignKeyViolation, UniqueViolation
+from psycopg.errors import UniqueViolation
 from pydantic import BaseModel, StringConstraints
 from typing import Annotated
 

@@ -7,3 +7,9 @@ dependencies = [
     "psycopg[binary]>=3.3.10",
     "uvicorn>=0.56.0",
 ]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.4",
+    "pytest>=9.2.0",
+]
