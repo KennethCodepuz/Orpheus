@@ -3,7 +3,7 @@ import os
 import psycopg
 from psycopg.errors import ForeignKeyViolation, UniqueViolation
 from pydantic import BaseModel, StringConstraints
-from typing import Annotated, Dict
+from typing import Annotated
 
 
 class PlaylistSummary(BaseModel):
@@ -40,7 +40,7 @@ class PlaylistNotFound(Exception):
 class SongAlreadyAdded(Exception):
     pass
 
-DB_URL = os.environ.get("DB_URL", "postgresql://localhost:5432/music_directory")
+DB_URL = os.environ["DB_URL"]
 DB_USER = os.environ.get("DB_USER", "music_directory")
 DB_PASSWORD = os.environ.get("DB_PASSWORD")
 if DB_PASSWORD is None:
