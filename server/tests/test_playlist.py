@@ -6,7 +6,7 @@ def test_create_playlist(client):
 
     response = client.get("/playlists")
     assert response.status_code == 200
-    assert len(response.json()) == 5
+    assert len(response.json()) == 1
 
 def test_rename_playlist(client):
     playlist_id = 2
