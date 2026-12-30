@@ -7,5 +7,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Say hello
+      - uses: astral-sh/setup-uv@v10.3.2
+      - name: list directories
         run: ls server
+
+      - name: Check uv version
+        run: uv --version
+
+      - name: run docker
+        run: docker compose up -d --wait
+
+      - name: test
+        working-directory: server/tests
+        env:
+          DB_URL: "postgresql://127.0.0.1:5433/testdb"
+          DB_PASSWORD: "test"
+          DB_USER: "test"
+          MUSIC_DIR: "C:/tmp/music"
+        run: uv run python -m pytest
