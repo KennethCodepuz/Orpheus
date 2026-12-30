@@ -6,7 +6,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.2
       - name: list directories
         run: ls server
@@ -18,7 +18,7 @@ jobs:
         run: docker compose up -d --wait
 
       - name: test
-        working-directory: server/tests
+        working-directory: /server
         env:
           DB_URL: "postgresql://127.0.0.1:5433/testdb"
           DB_PASSWORD: "test"
