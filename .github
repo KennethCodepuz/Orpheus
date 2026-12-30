@@ -1,0 +1,11 @@
+name: Tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-lates
+      step:
+        - uses: actions/checkout@v4
+        - name: Say hello
+          run: ls server
