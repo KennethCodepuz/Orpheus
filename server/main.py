@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-
+import os
 from fastapi.responses import FileResponse
 import uvicorn
 from fastapi import FastAPI, HTTPException
@@ -7,8 +7,8 @@ from pathlib import Path
 
 import database as db
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-FILES_DIR = BASE_DIR / "Music"
+BASE_DIR = os.environ["MUSIC_DIR"]
+FILES_DIR = Path(BASE_DIR)
 
 
 @asynccontextmanager
